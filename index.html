@@ -132,6 +132,8 @@
                 <div id="gameScoreBoard" class="hidden mt-2 pt-1.5 border-t border-gray-100 flex justify-around items-center">
                     <div class="text-base font-bold text-gray-700">남은 진드기</div>
                     <div class="text-2xl font-black text-red-500 leading-none"><span id="remainCount">5</span> / 5</div>
+                    <div class="text-base font-bold text-gray-700">⏱ 시간</div>
+                    <div class="text-2xl font-black text-amber-500 leading-none tabular-nums"><span id="timerDisplay">0.0</span>초</div>
                 </div>
 
                 <div id="loading-indicator" class="mt-2 text-red-500 font-bold text-base animate-pulse">
@@ -189,6 +191,7 @@
                     <span class="text-3xl">🎉</span>
                     <h2 id="modalTitle" class="text-3xl font-black text-gray-800">진드기 완벽 퇴치!</h2>
                 </div>
+                <p id="clearTimeText" class="hidden text-xl font-black text-amber-500 mb-3">⏱ 5마리 잡는 데 <span id="clearTime">0.0</span>초!</p>
 
                 <!-- 1. 미참여 시 표시되는 선물 수령 영역 -->
                 <div id="freshUserSection">
@@ -656,6 +659,27 @@
             }
         }
 
+        // ===== 게임 타이머 =====
+        let timerStart = 0;
+        let timerInterval = null;
+
+        function startTimer() {
+            stopTimer();
+            timerStart = performance.now();
+            document.getElementById('timerDisplay').innerText = '0.0';
+            timerInterval = setInterval(() => {
+                document.getElementById('timerDisplay').innerText = ((performance.now() - timerStart) / 1000).toFixed(1);
+            }, 100);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            return (performance.now() - timerStart) / 1000;
+        }
+
         async function runGameMode() {
             if (!checkInputsValid()) {
                 alert('상단에서 성별과 연령대를 먼저 선택해주세요!');
@@ -692,6 +716,8 @@
                 activeTickFlags[i] = true;
                 tickMoveParams[i].baseRot = Math.floor(Math.random() * 360);
             }
+
+            startTimer();
         }
 
         const pointNames = ['귓속', '목주변', '발가락사이', '꼬리(항문 및 사타구니)', '몸 전체'];
@@ -725,6 +751,10 @@
         });
 
         async function endGame() {
+            const clearSeconds = stopTimer();
+            document.getElementById('timerDisplay').innerText = clearSeconds.toFixed(1);
+            document.getElementById('clearTime').innerText = clearSeconds.toFixed(1);
+            document.getElementById('clearTimeText').classList.remove('hidden');
             isGameMode = false;
             isDragging = false;
             isPinching = false;
@@ -740,6 +770,9 @@
         }
 
         function resetToHome(isHardReset = false) {
+            stopTimer();
+            document.getElementById('timerDisplay').innerText = '0.0';
+            document.getElementById('clearTimeText').classList.add('hidden');
             document.getElementById('eventModal').classList.add('hidden');
             document.getElementById('gameScoreBoard').classList.add('hidden');
             descBox.style.opacity = '0';
