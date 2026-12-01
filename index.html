@@ -409,6 +409,9 @@
                 localStorage.removeItem(STORAGE_KEY);
                 localStorage.removeItem(STORAGE_GENDER_KEY);
                 localStorage.removeItem(STORAGE_AGE_KEY);
+                localStorage.removeItem(STORAGE_PLAYER_ID_KEY);
+                localStorage.removeItem(STORAGE_BEST_TIME_KEY);
+                localStorage.removeItem(STORAGE_PLAY_COUNT_KEY);
                 alert('🔑 [현장요원] 모든 참가 기록 및 입력 정보가 초기화되었습니다!\n새로운 참가자가 시작할 수 있습니다.');
                 resetToHome(true);
             }
@@ -518,15 +521,38 @@
             }).catch(err => console.error('전송 실패:', err));
         }
 
+        // 한 사람(같은 폰) = 한 줄: 참여ID·최고 기록·판 수를 폰에 저장 (현장요원 초기화 시 삭제)
+        const STORAGE_PLAYER_ID_KEY = 'gncdc_puppy_player_id';
+        const STORAGE_BEST_TIME_KEY = 'gncdc_puppy_best_time';
+        const STORAGE_PLAY_COUNT_KEY = 'gncdc_puppy_play_count';
+        let currentPlayCount = 0;
+
         function sendGameRecordToGoogleSheet(seconds) {
-            currentPlayId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-            currentClearTime = Number(seconds.toFixed(1));
+            let playerId = localStorage.getItem(STORAGE_PLAYER_ID_KEY);
+            if (!playerId) {
+                playerId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+                localStorage.setItem(STORAGE_PLAYER_ID_KEY, playerId);
+            }
+
+            const thisTime = Number(seconds.toFixed(1));
+            const savedBest = parseFloat(localStorage.getItem(STORAGE_BEST_TIME_KEY));
+            const bestTime = (!isNaN(savedBest) && savedBest <= thisTime) ? savedBest : thisTime;
+            localStorage.setItem(STORAGE_BEST_TIME_KEY, String(bestTime));
+
+            const playCount = (parseInt(localStorage.getItem(STORAGE_PLAY_COUNT_KEY), 10) || 0) + 1;
+            localStorage.setItem(STORAGE_PLAY_COUNT_KEY, String(playCount));
+
+            currentPlayId = playerId;
+            currentClearTime = bestTime;
+            currentPlayCount = playCount;
+
             postToGoogleSheet({
                 id: currentPlayId,
                 gender: userGender || '미선택',
                 age: userAge || '미선택',
                 mode: '게임',
-                time: currentClearTime
+                time: currentClearTime,
+                plays: currentPlayCount
             });
         }
 
@@ -539,7 +565,8 @@
                     age: userAge || '미선택',
                     choice: choiceType,
                     mode: '게임',
-                    time: currentClearTime
+                    time: currentClearTime,
+                    plays: currentPlayCount
                 });
                 return;
             }
