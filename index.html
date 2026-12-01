@@ -123,9 +123,9 @@
                         <span id="cp-2" class="checkpoint-item checkpoint-active">목줄 아래</span>
                     </div>
                     <div class="flex flex-wrap justify-center items-center gap-x-2.5">
-                        <span id="cp-3" class="checkpoint-item checkpoint-active">앞다리 겨드랑이</span>
+                        <span id="cp-3" class="checkpoint-item checkpoint-active">겨드랑이(앞)</span>
                         <span class="text-gray-300">•</span>
-                        <span id="cp-4" class="checkpoint-item checkpoint-active">앞발 발가락 사이</span>
+                        <span id="cp-4" class="checkpoint-item checkpoint-active">발가락 사이(앞)</span>
                     </div>
                 </div>
                 
@@ -438,12 +438,12 @@
             { name: '귀 안과 주변',         pos: new THREE.Vector3(1.18, 1.10, -0.21) },
             { name: '눈꺼풀 주변',          pos: new THREE.Vector3(1.33, 0.93, 0.11) },
             { name: '목줄 아래',            pos: new THREE.Vector3(1.12, 0.30, 0.04) },
-            { name: '앞다리 겨드랑이',      pos: new THREE.Vector3(0.36, -0.42, -0.24) },
-            { name: '앞발 발가락 사이',      pos: new THREE.Vector3(0.73, -1.41, -0.22) },
-            { name: '몸 전체',              pos: new THREE.Vector3(-0.08, 0.12, -0.39) },
-            { name: '뒷다리 사이(사타구니)', pos: new THREE.Vector3(-0.74, -0.41, 0.09) },
-            { name: '뒷발 발가락 사이',      pos: new THREE.Vector3(-0.93, -1.40, 0.33) },
-            { name: '꼬리 주변',            pos: new THREE.Vector3(-1.35, -0.10, 0.0) }
+            { name: '겨드랑이(앞)',      pos: new THREE.Vector3(0.36, -0.42, -0.24) },
+            { name: '발가락 사이(앞)',      pos: new THREE.Vector3(0.73, -1.41, -0.22) },
+            { name: '몸전체',              pos: new THREE.Vector3(-0.08, 0.12, -0.39) },
+            { name: '사타구니', pos: new THREE.Vector3(-0.74, -0.41, 0.09) },
+            { name: '발가락 사이(뒤)',      pos: new THREE.Vector3(-0.93, -1.40, 0.33) },
+            { name: '꼬리(항문) 주변',            pos: new THREE.Vector3(-1.35, -0.10, 0.0) }
         ];
 
         const baseMarkerPositions = TICK_SITE_POOL.slice(0, 5).map(site => site.pos.clone());
