@@ -192,6 +192,7 @@
                     <h2 id="modalTitle" class="text-3xl font-black text-gray-800">진드기 완벽 퇴치!</h2>
                 </div>
                 <p id="clearTimeText" class="hidden text-xl font-black text-gray-700 mb-3">⏱ 5마리 잡는 데 <span class="text-3xl text-red-600 tabular-nums"><span id="clearTime">0.0</span>초!</span></p>
+                <p id="bestTimeText" class="hidden text-base font-bold text-gray-500 -mt-2 mb-3"></p>
 
                 <!-- 1. 미참여 시 표시되는 선물 수령 영역 -->
                 <div id="freshUserSection">
@@ -817,7 +818,16 @@
             document.getElementById('timerDisplay').innerText = clearSeconds.toFixed(1);
             document.getElementById('clearTime').innerText = clearSeconds.toFixed(1);
             document.getElementById('clearTimeText').classList.remove('hidden');
+            const prevBest = parseFloat(localStorage.getItem(STORAGE_BEST_TIME_KEY));
             sendGameRecordToGoogleSheet(clearSeconds);
+            const bestTimeText = document.getElementById('bestTimeText');
+            const isNewRecord = currentPlayCount > 1 && (isNaN(prevBest) || Number(clearSeconds.toFixed(1)) < prevBest);
+            if (isNewRecord) {
+                bestTimeText.innerHTML = `<span class="text-amber-500 font-black">🏆 신기록!</span> 내 최고 기록 ${currentClearTime.toFixed(1)}초 · ${currentPlayCount}번째 도전`;
+            } else {
+                bestTimeText.innerHTML = `🏆 내 최고 기록 ${currentClearTime.toFixed(1)}초 · ${currentPlayCount}번째 도전`;
+            }
+            bestTimeText.classList.remove('hidden');
             isGameMode = false;
             isDragging = false;
             isPinching = false;
@@ -836,6 +846,7 @@
             stopTimer();
             document.getElementById('timerDisplay').innerText = '0.0';
             document.getElementById('clearTimeText').classList.add('hidden');
+            document.getElementById('bestTimeText').classList.add('hidden');
             document.getElementById('eventModal').classList.add('hidden');
             document.getElementById('gameScoreBoard').classList.add('hidden');
             descBox.style.opacity = '0';
