@@ -580,7 +580,9 @@
                 age: userAge || '미선택',
                 mode: '게임',
                 time: currentClearTime,
-                plays: currentPlayCount
+                plays: currentPlayCount,
+                thisTime: thisTime,          // 이번 판 기록 → '찾은 부위' 탭
+                sites: pointNames.slice()    // 이번 판에 나온(찾은) 부위 5곳
             });
         }
 
