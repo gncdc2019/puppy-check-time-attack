@@ -218,9 +218,14 @@
                         <img src="logo.png" alt="경상남도감염병관리지원단 홈페이지 이동" class="h-8 max-w-[220px] w-auto object-contain">
                     </button>
                     
-                    <button id="replayBtn" class="w-full flex items-center justify-center gap-2 bg-gray-600 text-white font-bold py-2 px-4 rounded-xl hover:bg-gray-700 text-sm">
-                        🔄 다시 하기 / 처음으로
-                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="replayBtn" class="w-full flex items-center justify-center gap-1 bg-gray-600 text-white font-bold py-2 px-2 rounded-xl hover:bg-gray-700 text-sm active:scale-95">
+                            🔄 한 판 더
+                        </button>
+                        <button id="nextPersonBtn" class="w-full flex items-center justify-center gap-1 bg-amber-500 text-white font-bold py-2 px-2 rounded-xl hover:bg-amber-600 text-sm active:scale-95">
+                            👋 다음 사람
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -407,12 +412,7 @@
 
             if (adminClickCount >= 3) {
                 adminClickCount = 0;
-                localStorage.removeItem(STORAGE_KEY);
-                localStorage.removeItem(STORAGE_GENDER_KEY);
-                localStorage.removeItem(STORAGE_AGE_KEY);
-                localStorage.removeItem(STORAGE_PLAYER_ID_KEY);
-                localStorage.removeItem(STORAGE_BEST_TIME_KEY);
-                localStorage.removeItem(STORAGE_PLAY_COUNT_KEY);
+                clearParticipantData();
                 alert('🔑 [현장요원] 모든 참가 기록 및 입력 정보가 초기화되었습니다!\n새로운 참가자가 시작할 수 있습니다.');
                 resetToHome(true);
             }
@@ -918,6 +918,48 @@
         document.getElementById('startVideoBtn').addEventListener('click', openAndPlayGuideVideo);
         document.getElementById('startGameBtn').addEventListener('click', runGameMode);
         document.getElementById('replayBtn').addEventListener('click', () => resetToHome(false));
+
+        // ===== 다음 사람(새 참가자)으로 전환 =====
+        function clearParticipantData() {
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(STORAGE_GENDER_KEY);
+            localStorage.removeItem(STORAGE_AGE_KEY);
+            localStorage.removeItem(STORAGE_PLAYER_ID_KEY);
+            localStorage.removeItem(STORAGE_BEST_TIME_KEY);
+            localStorage.removeItem(STORAGE_PLAY_COUNT_KEY);
+        }
+
+        function startNextPerson() {
+            clearParticipantData();
+            resetToHome(true);
+        }
+
+        document.getElementById('nextPersonBtn').addEventListener('click', startNextPerson);
+
+        // ===== 공용 태블릿용: 60초 동안 아무 조작이 없으면 자동으로 다음 사람으로 전환 =====
+        const IDLE_RESET_MS = 60 * 1000;
+        let idleResetTimer = null;
+
+        function hasParticipantInProgress() {
+            return isGameMode
+                || !document.getElementById('eventModal').classList.contains('hidden')
+                || !!localStorage.getItem(STORAGE_PLAYER_ID_KEY)
+                || !!localStorage.getItem(STORAGE_GENDER_KEY)
+                || !!localStorage.getItem(STORAGE_AGE_KEY);
+        }
+
+        function restartIdleResetTimer() {
+            clearTimeout(idleResetTimer);
+            idleResetTimer = setTimeout(() => {
+                if (hasParticipantInProgress()) startNextPerson();
+                restartIdleResetTimer();
+            }, IDLE_RESET_MS);
+        }
+
+        ['pointerdown', 'touchstart', 'keydown', 'wheel'].forEach(evt =>
+            window.addEventListener(evt, restartIdleResetTimer, { passive: true })
+        );
+        restartIdleResetTimer();
 
         const clock = new THREE.Clock();
 
