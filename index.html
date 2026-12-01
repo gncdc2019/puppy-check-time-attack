@@ -504,8 +504,45 @@
         genderSelect.addEventListener('change', checkInputsValid);
         ageSelect.addEventListener('change', checkInputsValid);
 
+        // 한 판마다 고유 번호를 붙여, 게임 기록과 인스타/유튜브 선택을 같은 줄에 남김
+        let currentPlayId = '';
+        let currentClearTime = '';
+
+        function postToGoogleSheet(payload) {
+            if (!GOOGLE_SHEET_WEBAPP_URL) return;
+            fetch(GOOGLE_SHEET_WEBAPP_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            }).catch(err => console.error('전송 실패:', err));
+        }
+
+        function sendGameRecordToGoogleSheet(seconds) {
+            currentPlayId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+            currentClearTime = Number(seconds.toFixed(1));
+            postToGoogleSheet({
+                id: currentPlayId,
+                gender: userGender || '미선택',
+                age: userAge || '미선택',
+                mode: '게임',
+                time: currentClearTime
+            });
+        }
+
         function sendStatsToGoogleSheet(choiceType) {
             if (!GOOGLE_SHEET_WEBAPP_URL) return;
+            if (currentMode === '게임' && currentPlayId) {
+                postToGoogleSheet({
+                    id: currentPlayId,
+                    gender: userGender || '미선택',
+                    age: userAge || '미선택',
+                    choice: choiceType,
+                    mode: '게임',
+                    time: currentClearTime
+                });
+                return;
+            }
 
             fetch(GOOGLE_SHEET_WEBAPP_URL, {
                 method: 'POST',
@@ -683,6 +720,8 @@
             }
 
             currentMode = '게임';
+            currentPlayId = '';
+            currentClearTime = '';
 
             document.getElementById('mainTitle').innerText = '🐶 진드기 체크 포인트';
             document.getElementById('homeSubTitle').classList.add('hidden');
@@ -751,6 +790,7 @@
             document.getElementById('timerDisplay').innerText = clearSeconds.toFixed(1);
             document.getElementById('clearTime').innerText = clearSeconds.toFixed(1);
             document.getElementById('clearTimeText').classList.remove('hidden');
+            sendGameRecordToGoogleSheet(clearSeconds);
             isGameMode = false;
             isDragging = false;
             isPinching = false;
