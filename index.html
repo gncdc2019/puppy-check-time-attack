@@ -115,17 +115,17 @@
                 </p>
 
                 <div id="checkPointsContainer" class="hidden text-base leading-snug mt-1.5 space-y-1">
-                    <div class="flex justify-center items-center gap-x-2.5">
-                        <span id="cp-0" class="checkpoint-item checkpoint-active">귓속</span>
+                    <div class="flex flex-wrap justify-center items-center gap-x-2.5">
+                        <span id="cp-0" class="checkpoint-item checkpoint-active">귀 안과 주변</span>
                         <span class="text-gray-300">•</span>
-                        <span id="cp-1" class="checkpoint-item checkpoint-active">목주변</span>
+                        <span id="cp-1" class="checkpoint-item checkpoint-active">눈꺼풀 주변</span>
                         <span class="text-gray-300">•</span>
-                        <span id="cp-2" class="checkpoint-item checkpoint-active">발가락사이</span>
+                        <span id="cp-2" class="checkpoint-item checkpoint-active">목줄 아래</span>
                     </div>
-                    <div class="flex justify-center items-center gap-x-2.5">
-                        <span id="cp-3" class="checkpoint-item checkpoint-active">꼬리(항문 및 사타구니)</span>
+                    <div class="flex flex-wrap justify-center items-center gap-x-2.5">
+                        <span id="cp-3" class="checkpoint-item checkpoint-active">앞다리 겨드랑이</span>
                         <span class="text-gray-300">•</span>
-                        <span id="cp-4" class="checkpoint-item checkpoint-active">몸 전체</span>
+                        <span id="cp-4" class="checkpoint-item checkpoint-active">발가락 사이</span>
                     </div>
                 </div>
                 
@@ -432,13 +432,34 @@
             }
         }
 
-        const baseMarkerPositions = [
-            new THREE.Vector3(1.18, 1.10, -0.21),
-            new THREE.Vector3(1.12, 0.30, 0.04),
-            new THREE.Vector3(0.73, -1.41, -0.22),
-            new THREE.Vector3(-1.35, -0.10, 0.0),
-            new THREE.Vector3(-0.08, 0.12, -0.39)
+        // 진드기 확인 부위 7곳 (출처: 미국 CDC "Where to check your pet for ticks")
+        // 매 게임마다 이 중 5곳을 무작위로 골라 진드기를 숨김. 순서는 머리→꼬리 순.
+        const TICK_SITE_POOL = [
+            { name: '귀 안과 주변',         pos: new THREE.Vector3(1.18, 1.10, -0.21) },
+            { name: '눈꺼풀 주변',          pos: new THREE.Vector3(1.33, 0.93, 0.11) },
+            { name: '목줄 아래',            pos: new THREE.Vector3(1.12, 0.30, 0.04) },
+            { name: '앞다리 겨드랑이',      pos: new THREE.Vector3(0.36, -0.42, -0.24) },
+            { name: '발가락 사이',          pos: new THREE.Vector3(0.73, -1.41, -0.22) },
+            { name: '뒷다리 사이(사타구니)', pos: new THREE.Vector3(-0.74, -0.41, 0.09) },
+            { name: '꼬리 주변',            pos: new THREE.Vector3(-1.35, -0.10, 0.0) }
         ];
+
+        const baseMarkerPositions = TICK_SITE_POOL.slice(0, 5).map(site => site.pos.clone());
+
+        function pickRandomTickSites() {
+            const indices = TICK_SITE_POOL.map((_, i) => i);
+            for (let i = indices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indices[i], indices[j]] = [indices[j], indices[i]];
+            }
+            const chosen = indices.slice(0, 5).sort((a, b) => a - b);
+            chosen.forEach((poolIndex, i) => {
+                baseMarkerPositions[i].copy(TICK_SITE_POOL[poolIndex].pos);
+                pointNames[i] = TICK_SITE_POOL[poolIndex].name;
+                const el = document.getElementById(`cp-${i}`);
+                if (el) el.innerText = TICK_SITE_POOL[poolIndex].name;
+            });
+        }
 
         const tickMoveParams = [
             { speedX: 2.3, speedY: 1.8, rangeX: 0.04, rangeY: 0.04, phase: 0.5, baseRot: 45 },
@@ -765,6 +786,7 @@
             document.getElementById('remainCount').innerText = remainTicks;
             document.getElementById('gameScoreBoard').classList.remove('hidden');
             resetCheckPointsUI();
+            pickRandomTickSites();
 
             new TWEEN.Tween(dogGroup.rotation)
                 .to({ x: 0, y: 0 }, 800)
@@ -783,7 +805,7 @@
             startTimer();
         }
 
-        const pointNames = ['귓속', '목주변', '발가락사이', '꼬리(항문 및 사타구니)', '몸 전체'];
+        const pointNames = TICK_SITE_POOL.slice(0, 5).map(site => site.name);
 
         htmlMarkers.forEach((marker, index) => {
             marker.addEventListener('click', (e) => {
