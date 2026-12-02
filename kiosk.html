@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>숨은 진드기 잡기 게임 - 안내 화면</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            width: 100%; height: 100%; overflow: hidden;
+            font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #fff7ed 0%, #f3f4f6 55%, #e5e7eb 100%);
+            user-select: none; -webkit-user-select: none;
+        }
+        .wrap {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            gap: 5vw; padding: 3vh 4vw;
+        }
+        .video-box {
+            height: 94vh; aspect-ratio: 9 / 16;
+            border-radius: 2.4vh; overflow: hidden;
+            box-shadow: 0 2vh 6vh rgba(0, 0, 0, 0.18);
+            background: #1e293b; flex: none;
+        }
+        .video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .info {
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            max-width: 46vw;
+        }
+        .emoji { font-size: 9vh; line-height: 1; }
+        .title {
+            font-weight: 900; font-size: 6.4vh; color: #1f2937;
+            letter-spacing: -0.15vh; margin-top: 1.6vh; line-height: 1.2;
+        }
+        .title em { font-style: normal; color: #f59e0b; }
+        .sub {
+            font-weight: 800; font-size: 3.4vh; color: #374151;
+            margin-top: 2.2vh; line-height: 1.4;
+        }
+        .sub em { font-style: normal; color: #ef4444; }
+        .qr {
+            margin-top: 3.4vh; background: #fff; border-radius: 3vh;
+            padding: 2.6vh; box-shadow: 0 1.6vh 4.5vh rgba(0, 0, 0, 0.12);
+        }
+        .qr img { width: 40vh; height: 40vh; display: block; image-rendering: pixelated; }
+        .hint {
+            margin-top: 2.4vh; font-weight: 700; font-size: 2.6vh; color: #6b7280;
+        }
+        .logo { margin-top: 4vh; height: 7vh; }
+
+        /* 세로로 세운 태블릿: 위아래로 배치 */
+        @media (orientation: portrait) {
+            .wrap { flex-direction: column; gap: 2vh; padding: 2.5vh 4vw; }
+            .video-box { height: 50vh; border-radius: 1.6vh; }
+            .info { max-width: 92vw; }
+            .emoji { display: none; }
+            .title { font-size: 4vh; margin-top: 0; }
+            .sub { font-size: 2.3vh; margin-top: 1.2vh; }
+            .qr { margin-top: 1.8vh; padding: 1.6vh; }
+            .qr img { width: 19vh; height: 19vh; }
+            .hint { font-size: 1.8vh; margin-top: 1.4vh; }
+            .logo { margin-top: 1.6vh; height: 4vh; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="video-box">
+            <video id="tutorial" src="tutorial.mp4" autoplay muted loop playsinline preload="auto"></video>
+        </div>
+        <div class="info">
+            <div class="emoji">🐶🔍</div>
+            <div class="title">숨은 <em>진드기</em> 잡기 게임</div>
+            <div class="sub">휴대폰 카메라로 QR 코드를 찍고<br><em>직접 도전</em>해 보세요!</div>
+            <div class="qr"><img src="qr.png" alt="게임 바로가기 QR 코드"></div>
+            <div class="hint">반려동물 진드기, 어디를 확인해야 할까요?</div>
+            <img class="logo" src="logo.png" alt="경상남도 감염병관리지원단">
+        </div>
+    </div>
+
+    <script>
+        // 영상이 멈추면 다시 재생 (일부 태블릿 브라우저 대비)
+        const video = document.getElementById('tutorial');
+        const tryPlay = () => { const p = video.play(); if (p && p.catch) p.catch(() => {}); };
+        video.addEventListener('pause', () => setTimeout(tryPlay, 500));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
+
+        // 화면 꺼짐 방지 (지원하는 브라우저에서만 동작, 첫 터치 후 적용)
+        let wakeLock = null;
+        async function keepScreenOn() {
+            try {
+                if ('wakeLock' in navigator && !wakeLock) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    wakeLock.addEventListener('release', () => { wakeLock = null; });
+                }
+            } catch (e) { /* 지원하지 않으면 무시 */ }
+        }
+        keepScreenOn();
+        document.addEventListener('pointerdown', () => { tryPlay(); keepScreenOn(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) keepScreenOn(); });
+    </script>
+</body>
+</html>
